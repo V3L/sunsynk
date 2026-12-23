@@ -28,3 +28,13 @@ def test_all_defs() -> None:
     """Test all sensor definitions."""
     all_defs = import_all_defs()
     assert len(all_defs) == 5
+
+
+def test_single_phase_16kw_current() -> None:
+    """Check signed deciamps on the 16 kW profile and centiamps on standard models."""
+    current = import_defs("single-phase-16kw").all["battery_current"]
+    assert current.address == (191,)
+    assert current.reg_to_value((614,)) == 61.4
+    assert current.reg_to_value((0x10000 - 2068,)) == -206.8
+    standard = import_defs("single-phase").all["battery_current"]
+    assert standard.reg_to_value((614,)) == 6.14

@@ -7,6 +7,8 @@ from sunsynk.sensors import Sensor
 
 SENSORS = COMMON.copy()
 
+SENSORS += Sensor(191, "Battery current", AMPS, -0.1)
+
 #######
 # Grid
 #######
