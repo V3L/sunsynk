@@ -38,3 +38,17 @@ def test_single_phase_16kw_current() -> None:
     assert current.reg_to_value((0x10000 - 2068,)) == -206.8
     standard = import_defs("single-phase").all["battery_current"]
     assert standard.reg_to_value((614,)) == 6.14
+
+
+def test_single_phase_16kw_power() -> None:
+    """Only grid and CT registers contribute in units of 10 W."""
+    sensors = import_defs("single-phase-16kw").all
+    # 990 W on the CT with 11 W on the LD input.
+    assert sensors["non_essential_power"].reg_to_value((99, 11)) == 979
+    assert sensors["non_essential_power"].reg_to_value((1, 11)) == 0
+    # Signed inverter input, grid import and generator power.
+    regs = (0x10000 - 1100, 99, 10)
+    assert sensors["essential_power"].reg_to_value(regs) == -120
+    assert sensors["essential_2_power"].reg_to_value(regs) == 120
+    standard = import_defs("single-phase").all
+    assert standard["non_essential_power"].reg_to_value((99, 11)) == 88
